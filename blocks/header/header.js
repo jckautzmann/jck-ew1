@@ -87,6 +87,74 @@ function toggleMenu(nav, navSections, forceExpanded = null) {
 }
 
 /**
+ * Adds the sign in link, or the signed in user's email with a sign out menu, to the nav tools.
+ * The session is exposed by the CDN edge function at /auth/me (401 when signed out).
+ * @param {Element} nav The nav element
+ */
+async function decorateUserInfo(nav) {
+  let navTools = nav.querySelector('.nav-tools');
+  if (!navTools) {
+    navTools = document.createElement('div');
+    navTools.className = 'nav-tools';
+    nav.append(navTools);
+  }
+
+  let user = null;
+  try {
+    const resp = await fetch('/auth/me');
+    if (resp.ok) user = await resp.json();
+  } catch (e) {
+    // no edge function (e.g. local development): behave as signed out
+  }
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'user-info';
+
+  if (!user?.authenticated) {
+    const signIn = document.createElement('a');
+    signIn.className = 'user-sign-in';
+    signIn.href = `/auth/login?redirect=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`;
+    signIn.textContent = 'Sign in';
+    wrapper.append(signIn);
+  } else {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'user-email';
+    button.setAttribute('aria-expanded', 'false');
+    button.textContent = user.email;
+
+    const menu = document.createElement('div');
+    menu.className = 'user-menu';
+    const signOut = document.createElement('a');
+    signOut.href = '/auth/logout';
+    signOut.textContent = 'Sign out';
+    menu.append(signOut);
+
+    const setOpen = (open) => {
+      wrapper.classList.toggle('is-open', open);
+      button.setAttribute('aria-expanded', open);
+    };
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(!wrapper.classList.contains('is-open'));
+    });
+    document.addEventListener('click', (e) => {
+      if (!wrapper.contains(e.target)) setOpen(false);
+    });
+    wrapper.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape') {
+        setOpen(false);
+        button.focus();
+      }
+    });
+
+    wrapper.append(button, menu);
+  }
+
+  navTools.append(wrapper);
+}
+
+/**
  * loads and decorates the header, mainly the nav
  * @param {Element} block The header block element
  */
@@ -157,4 +225,6 @@ export default async function decorate(block) {
   navWrapper.className = 'nav-wrapper';
   navWrapper.append(nav);
   block.append(navWrapper);
+
+  decorateUserInfo(nav);
 }

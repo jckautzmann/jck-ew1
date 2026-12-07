@@ -271,3 +271,60 @@ header nav .nav-sections .nav-drop > button[aria-expanded='false'] + ul {
 header nav .nav-tools {
   grid-area: tools;
 }
+
+/* user sign in / sign out */
+header .user-info {
+  position: relative;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+header nav .user-sign-in {
+  font-size: var(--body-font-size-xs);
+  font-weight: 500;
+}
+
+header nav .user-info .user-email {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text-color);
+  font-size: var(--body-font-size-xs);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+header nav .user-menu {
+  display: none;
+}
+
+header nav .user-info.is-open .user-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 10;
+  padding: 12px 16px;
+  border: 1px solid var(--light-color);
+  border-radius: 4px;
+  background-color: var(--background-color);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 10%);
+}
+
+header nav .user-menu a {
+  font-size: var(--body-font-size-xs);
+  white-space: nowrap;
+}
+
+@media (width >= 900px) {
+  header nav .user-info .user-email {
+    max-width: 250px;
+  }
+}
